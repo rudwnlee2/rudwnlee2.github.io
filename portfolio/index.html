@@ -278,7 +278,7 @@
 
   <header class="portfolio-header">
     <div class="shell portfolio-header-inner">
-      <button type="button" class="portfolio-print-button" onclick="window.print()">PDF로 저장</button>
+      <button type="button" class="portfolio-print-button">PDF로 저장</button>
     </div>
   </header>
 
@@ -587,6 +587,32 @@
   </main>
 
   <footer><div class="shell footer-inner"><span>© 2026 이경주. All rights reserved.</span><span>Backend Developer Portfolio</span></div></footer>
+
+  <script>
+    const printButton = document.querySelector('.portfolio-print-button');
+    const printButtonLabel = printButton.textContent;
+
+    printButton.addEventListener('click', async () => {
+      printButton.disabled = true;
+      printButton.textContent = '이미지 불러오는 중…';
+
+      try {
+        const images = document.querySelectorAll('main img:not(.project-overview img)');
+        await Promise.all(Array.from(images, image => {
+          image.loading = 'eager';
+          return image.decode();
+        }));
+      } catch {
+        window.alert('이미지를 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
+        return;
+      } finally {
+        printButton.disabled = false;
+        printButton.textContent = printButtonLabel;
+      }
+
+      window.print();
+    });
+  </script>
 
 </body>
 </html>
